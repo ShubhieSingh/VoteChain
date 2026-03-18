@@ -1,0 +1,13 @@
+node_modules/
+.env
+npm-debug.log*
+artifacts/
+cache/
+README.md
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+dist/
+build/
+*.local

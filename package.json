@@ -1,0 +1,26 @@
+{
+  "name": "votechain-backend",
+  "version": "1.0.0",
+  "description": "Backend API for VoteChain e-voting system",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "contract:compile": "hardhat compile",
+    "contract:deploy:local": "hardhat run scripts/deploy.js --network hardhat",
+    "contract:deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.2",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.6.1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "hardhat": "^2.22.18",
+    "nodemon": "^3.1.4"
+  }
+}
