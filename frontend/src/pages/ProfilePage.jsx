@@ -1,36 +1,47 @@
-import { useEffect, useState } from 'react';
-import { ethers } from 'ethers';
-import WalletBadge from '../components/WalletBadge';
 import { useAuth } from '../context/AuthContext';
+import { updateProfileRequest } from '../services/authService';
+import { useEffect, useState } from 'react';
 
 function ProfilePage() {
   const { user, refreshProfile } = useAuth();
-  const [connectLoading, setConnectLoading] = useState(false);
-  const [connectError, setConnectError] = useState('');
-  const [walletAddress, setWalletAddress] = useState('');
+  const [name, setName] = useState(user?.name || '');
+  const [photo, setPhoto] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    setWalletAddress(user?.walletAddress || '');
-  }, [user?.walletAddress]);
+    setName(user?.name || '');
+  }, [user?.name]);
 
-  const connectWallet = async () => {
-    setConnectError('');
-
-    if (!window.ethereum) {
-      setConnectError('MetaMask not detected');
-      return;
+  const resolveImage = (photoUrl) => {
+    if (!photoUrl) {
+      return '';
     }
 
+    if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
+      return photoUrl;
+    }
+
+    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    return `${base}${photoUrl}`;
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setError('');
+    setMessage('');
+
     try {
-      setConnectLoading(true);
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const accounts = await provider.send('eth_requestAccounts', []);
-      setWalletAddress(accounts[0] || '');
+      await updateProfileRequest({ name: name.trim(), photo });
       await refreshProfile();
-    } catch {
-      setConnectError('Wallet connection failed');
+      setPhoto(null);
+      setMessage('Profile updated successfully');
+    } catch (err) {
+      setError(err.message);
     } finally {
-      setConnectLoading(false);
+      setSaving(false);
     }
   };
 
@@ -42,6 +53,15 @@ function ProfilePage() {
       </div>
 
       <div className="profile-grid">
+        <article className="profile-card">
+          <p className="profile-label">Photo</p>
+          {user?.photoUrl ? (
+            <img className="profile-photo" src={resolveImage(user.photoUrl)} alt={user?.name || 'User'} />
+          ) : (
+            <p className="profile-value">No photo uploaded</p>
+          )}
+        </article>
+
         <article className="profile-card">
           <p className="profile-label">Name</p>
           <p className="profile-value">{user?.name}</p>
@@ -58,19 +78,29 @@ function ProfilePage() {
         </article>
 
         <article className="profile-card">
-          <p className="profile-label">Vote Status</p>
-          <p className="profile-value">{user?.hasVoted ? 'Voted' : 'Not voted yet'}</p>
+          <p className="profile-label">Voter Identity</p>
+          <p className="profile-value">{user?.walletAddress || 'Pending generation'}</p>
         </article>
       </div>
 
-      <WalletBadge
-        walletAddress={walletAddress}
-        onConnect={connectWallet}
-        connectLoading={connectLoading}
-        connectError={connectError}
-      />
+      <article className="admin-panel">
+        <h2>Update Profile</h2>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label htmlFor="profile-name">Name</label>
+          <input id="profile-name" value={name} onChange={(event) => setName(event.target.value)} />
 
-      <p className="muted-copy">Wallet address updates are handled at registration. Reconnect here to verify current MetaMask account.</p>
+          <label htmlFor="profile-photo">Upload Photo</label>
+          <input id="profile-photo" type="file" accept="image/*" onChange={(event) => setPhoto(event.target.files?.[0] || null)} />
+
+          <button type="submit" className="primary-btn" disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </form>
+        {message ? <p className="status-pill">{message}</p> : null}
+        {error ? <p className="field-error">{error}</p> : null}
+      </article>
+
+      <p className="muted-copy">VoteChain uses backend relayer mode. A deterministic voter identity is generated automatically for every account.</p>
     </section>
   );
 }

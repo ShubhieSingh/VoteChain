@@ -46,6 +46,26 @@ export function AuthProvider({ children }) {
     setAuthToken(token);
   }, [token, user]);
 
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+
+    const syncProfile = async () => {
+      try {
+        const data = await getProfileRequest();
+        setUser(data.user);
+      } catch {
+        setToken('');
+        setUser(null);
+        localStorage.removeItem(STORAGE_KEY);
+        setAuthToken('');
+      }
+    };
+
+    syncProfile();
+  }, [token]);
+
   const login = async (payload) => {
     const data = await loginRequest(payload);
     setToken(data.token);

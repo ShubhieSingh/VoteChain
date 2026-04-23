@@ -29,7 +29,18 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    votedElections: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Election',
+      },
+    ],
     walletAddress: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    photoUrl: {
       type: String,
       trim: true,
       default: '',

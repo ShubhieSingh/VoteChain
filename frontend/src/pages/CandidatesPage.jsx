@@ -13,9 +13,24 @@ function CandidatesPage() {
   const [txHash, setTxHash] = useState('');
   const [txStatus, setTxStatus] = useState('');
 
-  const voteDisabled = useMemo(() => {
-    return Boolean(user?.hasVoted || voting);
-  }, [user?.hasVoted, voting]);
+  const resolveImage = (assetUrl) => {
+    if (!assetUrl) {
+      return '';
+    }
+
+    if (assetUrl.startsWith('http://') || assetUrl.startsWith('https://')) {
+      return assetUrl;
+    }
+
+    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    return `${base}${assetUrl}`;
+  };
+
+  const votedElectionIds = useMemo(() => {
+    return new Set((user?.votedElections || []).map((id) => String(id)));
+  }, [user?.votedElections]);
+
+  const showPendingState = Boolean(txHash && txStatus === 'pending');
 
   useEffect(() => {
     const loadCandidates = async () => {
@@ -24,10 +39,26 @@ function CandidatesPage() {
 
       try {
         const data = await getCandidatesRequest();
-        const normalized = (data.candidates || []).map((candidate, index) => ({
-          ...candidate,
-          index,
-        }));
+        const now = Date.now();
+        const normalized = (data.candidates || []).filter((candidate) => {
+          const election = candidate.election;
+          if (!candidate.isActive || !election || !election.isActive) {
+            return false;
+          }
+
+          const startsAt = election.startsAt ? new Date(election.startsAt).getTime() : null;
+          const endsAt = election.endsAt ? new Date(election.endsAt).getTime() : null;
+
+          if (startsAt && now < startsAt) {
+            return false;
+          }
+
+          if (endsAt && now > endsAt) {
+            return false;
+          }
+
+          return true;
+        });
         setCandidates(normalized);
       } catch (err) {
         setError(err.message);
@@ -77,18 +108,40 @@ function CandidatesPage() {
     }
   };
 
+  const groupedElections = useMemo(() => {
+    const map = new Map();
+
+    candidates.forEach((candidate) => {
+      const election = candidate.election;
+      if (!election) {
+        return;
+      }
+
+      if (!map.has(election._id)) {
+        map.set(election._id, {
+          election,
+          candidates: [],
+        });
+      }
+
+      map.get(election._id).candidates.push(candidate);
+    });
+
+    return Array.from(map.values());
+  }, [candidates]);
+
   return (
     <section className="section-shell">
       <div className="section-header">
         <p className="eyebrow">Election Board</p>
         <h1>Cast your vote</h1>
-        <p className="muted-copy">
-          Each authenticated wallet can vote once. Your vote is submitted on-chain and the backend tracks user state.
-        </p>
+        <p className="muted-copy">Select an active election and vote for one listed candidate.</p>
       </div>
 
-      {user?.hasVoted ? <p className="status-pill">You have already voted.</p> : null}
-      {!user?.walletAddress ? <p className="field-error">No wallet address on profile. Register with MetaMask wallet first.</p> : null}
+      {showPendingState ? <p className="status-pill">Vote submitted. Waiting for blockchain confirmation.</p> : null}
+      {!showPendingState && votedElectionIds.size > 0 ? (
+        <p className="status-pill">You can vote once in each election. Completed elections are locked for your account.</p>
+      ) : null}
 
       {txHash ? (
         <div className="tx-box">
@@ -102,16 +155,30 @@ function CandidatesPage() {
 
       {loading ? (
         <div className="state-screen">Loading candidates...</div>
+      ) : groupedElections.length === 0 ? (
+        <div className="state-screen">No active election candidates available right now.</div>
       ) : (
-        <div className="candidate-grid">
-          {candidates.map((candidate) => (
-            <CandidateCard
-              key={candidate._id}
-              candidate={candidate}
-              onVote={handleVote}
-              voteDisabled={voteDisabled || !user?.walletAddress}
-              voting={voting}
-            />
+        <div className="election-stack">
+          {groupedElections.map(({ election, candidates: electionCandidates }) => (
+            <section key={election._id} className="election-panel">
+              <div className="election-panel-head">
+                <h2>{election.title}</h2>
+                <p className="muted-copy">{election.description || 'No description provided'}</p>
+              </div>
+
+              <div className="candidate-grid">
+                {electionCandidates.map((candidate) => (
+                  <CandidateCard
+                    key={candidate._id}
+                    candidate={candidate}
+                    onVote={handleVote}
+                    voteDisabled={voting || votedElectionIds.has(String(candidate.election?._id))}
+                    voting={voting}
+                    resolveImage={resolveImage}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       )}

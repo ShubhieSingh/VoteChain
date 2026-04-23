@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getOrCreateVoterAddress } = require('../services/voterIdentityService');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -39,6 +40,8 @@ const register = async (req, res) => {
       walletAddress: walletAddress || '',
     });
 
+    const voterAddress = await getOrCreateVoterAddress(user);
+
     const token = signToken(user._id);
 
     res.status(201).json({
@@ -49,7 +52,9 @@ const register = async (req, res) => {
         email: user.email,
         role: user.role,
         hasVoted: user.hasVoted,
-        walletAddress: user.walletAddress,
+        votedElections: user.votedElections || [],
+        walletAddress: voterAddress,
+        photoUrl: user.photoUrl || '',
       },
     });
   } catch (error) {
@@ -78,6 +83,7 @@ const login = async (req, res) => {
     }
 
     const token = signToken(user._id);
+    const voterAddress = await getOrCreateVoterAddress(user);
 
     res.status(200).json({
       token,
@@ -87,7 +93,9 @@ const login = async (req, res) => {
         email: user.email,
         role: user.role,
         hasVoted: user.hasVoted,
-        walletAddress: user.walletAddress,
+        votedElections: user.votedElections || [],
+        walletAddress: voterAddress,
+        photoUrl: user.photoUrl || '',
       },
     });
   } catch (error) {

@@ -1,28 +1,55 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Navbar() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+
+  const pageTitle =
+    location.pathname === '/admin'
+      ? 'Overview'
+      : location.pathname === '/admin/elections'
+        ? 'Election Management'
+      : location.pathname === '/admin/candidates'
+        ? 'Candidate Management'
+        : location.pathname === '/admin/users'
+          ? 'User Management'
+          : location.pathname === '/admin/transactions'
+            ? 'Transaction Lookup'
+      : location.pathname === '/my-transactions'
+        ? 'My Transactions'
+      : location.pathname === '/profile'
+        ? 'Profile'
+        : 'Cast Vote';
+
+  const resolveImage = (photoUrl) => {
+    if (!photoUrl) {
+      return '';
+    }
+
+    if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
+      return photoUrl;
+    }
+
+    const base = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    return `${base}${photoUrl}`;
+  };
 
   return (
-    <header className="main-nav">
-      <div className="brand-wrap">
+    <header className="main-nav dashboard-topbar">
+      <div className="topbar-left">
         <Link to="/candidates" className="brand-link">
           VoteChain
         </Link>
-        <span className="brand-tag">Blockchain E-Voting</span>
+        <div className="topbar-meta">
+          <span className="brand-tag">Blockchain E-Voting</span>
+          <span className="page-indicator">{pageTitle}</span>
+        </div>
       </div>
 
-      <nav className="nav-links">
-        <NavLink to="/candidates" className="nav-link">
-          Candidates
-        </NavLink>
-        <NavLink to="/profile" className="nav-link">
-          Profile
-        </NavLink>
-      </nav>
-
-      <div className="user-actions">
+      <div className="topbar-actions">
+        {user?.photoUrl ? <img className="navbar-avatar" src={resolveImage(user.photoUrl)} alt={user?.name || 'User'} /> : null}
+        <span className="topbar-user">{user?.name || 'User'}</span>
         <span className="user-chip">{user?.role || 'voter'}</span>
         <button type="button" className="secondary-btn" onClick={logout}>
           Logout

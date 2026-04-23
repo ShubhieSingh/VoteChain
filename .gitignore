@@ -3,7 +3,6 @@ node_modules/
 npm-debug.log*
 artifacts/
 cache/
-README.md
 .DS_Store
 Thumbs.db
 *.log
@@ -11,3 +10,6 @@ coverage/
 dist/
 build/
 *.local
+uploads/
+frontend/dist/
+LOCAL_RUN_GUIDE.md
