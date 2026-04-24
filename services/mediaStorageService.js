@@ -1,5 +1,4 @@
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const sharp = require('sharp');
 const { Client, Storage, ID } = require('node-appwrite');
@@ -43,22 +42,28 @@ const compressImage = async (buffer) => {
 };
 
 const uploadToAppwrite = async ({ buffer, fileName }) => {
+  console.log('[MediaStorage] uploadToAppwrite start', {
+    fileName,
+    bytes: buffer?.length || 0,
+  });
+
   const storage = getAppwriteStorage();
 
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'votechain-upload-'));
-  const tempFilePath = path.join(tempDir, `${Date.now()}-${fileName}`);
-  await fs.promises.writeFile(tempFilePath, buffer);
-
-  let file;
-  try {
-    file = await storage.createFile(
-      process.env.APPWRITE_BUCKET_ID,
-      ID.unique(),
-      fs.createReadStream(tempFilePath)
-    );
-  } finally {
-    await fs.promises.rm(tempDir, { recursive: true, force: true });
+  if (typeof File !== 'function') {
+    throw new Error('File API is not available in this Node runtime');
   }
+
+  const appwriteFile = new File([buffer], fileName, { type: 'image/jpeg' });
+  const file = await storage.createFile(
+    process.env.APPWRITE_BUCKET_ID,
+    ID.unique(),
+    appwriteFile
+  );
+
+  console.log('[MediaStorage] uploadToAppwrite success', {
+    fileId: file.$id,
+    bucketId: process.env.APPWRITE_BUCKET_ID,
+  });
 
   const endpoint = process.env.APPWRITE_ENDPOINT.replace(/\/$/, '');
   return `${endpoint}/storage/buckets/${process.env.APPWRITE_BUCKET_ID}/files/${file.$id}/view?project=${process.env.APPWRITE_PROJECT_ID}`;
@@ -73,22 +78,56 @@ const saveToLocalUploads = async ({ buffer, fileName, folder }) => {
   const finalName = `${Date.now()}-${fileName.replace(/\.[^.]+$/, '')}.jpg`;
   const fullPath = path.join(uploadDir, finalName);
   await fs.promises.writeFile(fullPath, buffer);
+  console.log('[MediaStorage] saveToLocalUploads success', {
+    folder,
+    fullPath,
+    bytes: buffer?.length || 0,
+  });
   return `/uploads/${folder}/${finalName}`;
 };
 
 const storeImage = async ({ file, folder }) => {
   if (!file || !file.buffer) {
+    console.log('[MediaStorage] storeImage skipped (no file buffer)', {
+      folder,
+      hasFile: Boolean(file),
+    });
     return '';
   }
 
-  const compressed = await compressImage(file.buffer);
   const safeName = sanitizeName(file.originalname || `${folder}-${Date.now()}.jpg`);
 
-  if (APPWRITE_ENABLED && requiredVarsPresent()) {
-    return uploadToAppwrite({ buffer: compressed, fileName: `${safeName}.jpg` });
-  }
+  console.log('[MediaStorage] storeImage start', {
+    folder,
+    originalname: file.originalname,
+    mimetype: file.mimetype,
+    incomingBytes: file.size || file.buffer.length || 0,
+    appwriteEnabled: APPWRITE_ENABLED,
+    appwriteConfigPresent: requiredVarsPresent(),
+  });
 
-  return saveToLocalUploads({ buffer: compressed, fileName: safeName, folder });
+  try {
+    const compressed = await compressImage(file.buffer);
+    console.log('[MediaStorage] compression success', {
+      folder,
+      originalname: file.originalname,
+      compressedBytes: compressed.length,
+    });
+
+    if (APPWRITE_ENABLED && requiredVarsPresent()) {
+      return uploadToAppwrite({ buffer: compressed, fileName: `${safeName}.jpg` });
+    }
+
+    return saveToLocalUploads({ buffer: compressed, fileName: safeName, folder });
+  } catch (error) {
+    console.error('[MediaStorage] storeImage failed', {
+      folder,
+      originalname: file.originalname,
+      message: error.message,
+      stack: error.stack,
+    });
+    throw error;
+  }
 };
 
 module.exports = {
