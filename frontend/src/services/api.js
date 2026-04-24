@@ -9,6 +9,12 @@ const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  const method = (config.method || 'get').toUpperCase();
+  console.log(`[VoteChain API] ${method} ${config.baseURL}${config.url}`);
+  return config;
+});
+
 export const setAuthToken = (token) => {
   if (!token) {
     delete api.defaults.headers.common.Authorization;
@@ -22,6 +28,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const message = error.response?.data?.message || 'Request failed';
+    const method = (error.config?.method || 'get').toUpperCase();
+    console.error(`[VoteChain API] ${method} ${error.config?.baseURL || ''}${error.config?.url || ''} failed: ${message}`);
     return Promise.reject(new Error(message));
   }
 );
