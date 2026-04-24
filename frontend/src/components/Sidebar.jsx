@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Sidebar() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
     <aside className="sidebar-shell">
@@ -47,7 +47,10 @@ function Sidebar() {
       </nav>
 
       <div className="sidebar-footer">
-        <span className="user-chip">{user?.role || 'voter'}</span>
+        <p className="sidebar-user">{user?.name || 'User'}</p>
+        <button type="button" className="secondary-btn" onClick={logout}>
+          Logout
+        </button>
       </div>
     </aside>
   );

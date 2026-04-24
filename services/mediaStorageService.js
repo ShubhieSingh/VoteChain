@@ -17,6 +17,7 @@ try {
 }
 
 const APPWRITE_ENABLED = String(process.env.APPWRITE_STORAGE_ENABLED || '').toLowerCase() === 'true';
+let bucketAccessEnsured = false;
 
 const requiredVarsPresent = () => {
   return Boolean(
@@ -34,6 +35,38 @@ const getAppwriteStorage = () => {
     .setKey(process.env.APPWRITE_API_KEY);
 
   return new Storage(client);
+};
+
+const ensureBucketPublicRead = async (storage) => {
+  if (bucketAccessEnsured) {
+    return;
+  }
+
+  const bucketId = process.env.APPWRITE_BUCKET_ID;
+  const publicReadPermission = Permission.read(Role.any());
+
+  const bucket = await storage.getBucket(bucketId);
+  const permissions = Array.isArray(bucket.permissions) ? bucket.permissions : [];
+
+  if (!permissions.includes(publicReadPermission)) {
+    const updatedPermissions = [...permissions, publicReadPermission];
+    await storage.updateBucket(
+      bucketId,
+      bucket.name,
+      updatedPermissions,
+      bucket.fileSecurity,
+      bucket.enabled,
+      bucket.maximumFileSize,
+      bucket.allowedFileExtensions,
+      bucket.compression,
+      bucket.encryption,
+      bucket.antivirus
+    );
+
+    console.log('[MediaStorage] bucket permissions updated with public read');
+  }
+
+  bucketAccessEnsured = true;
 };
 
 const sanitizeName = (originalName) => {
@@ -61,6 +94,8 @@ const uploadToAppwrite = async ({ buffer, fileName }) => {
   });
 
   const storage = getAppwriteStorage();
+
+  await ensureBucketPublicRead(storage);
 
   let appwriteFile;
   if (AppwriteInputFile && typeof AppwriteInputFile.fromBuffer === 'function') {

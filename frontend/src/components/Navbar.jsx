@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Navbar() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
 
   const pageTitle =
@@ -51,9 +51,6 @@ function Navbar() {
         {user?.photoUrl ? <img className="navbar-avatar" src={resolveImage(user.photoUrl)} alt={user?.name || 'User'} /> : null}
         <span className="topbar-user">{user?.name || 'User'}</span>
         <span className="user-chip">{user?.role || 'voter'}</span>
-        <button type="button" className="secondary-btn" onClick={logout}>
-          Logout
-        </button>
       </div>
     </header>
   );
