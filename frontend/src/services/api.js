@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const rawApiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = /^https?:\/\//i.test(rawApiBaseUrl) ? rawApiBaseUrl : `https://${rawApiBaseUrl}`;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -11,7 +12,8 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const method = (config.method || 'get').toUpperCase();
-  console.log(`[VoteChain API] ${method} ${config.baseURL}${config.url}`);
+  const requestUrl = `${config.baseURL || ''}${config.url || ''}`;
+  console.log(`[VoteChain API] ${method} ${requestUrl}`);
   return config;
 });
 
