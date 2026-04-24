@@ -1,7 +1,8 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const sharp = require('sharp');
-const { Client, Storage, ID, InputFile } = require('node-appwrite');
+const { Client, Storage, ID } = require('node-appwrite');
 
 const APPWRITE_ENABLED = String(process.env.APPWRITE_STORAGE_ENABLED || '').toLowerCase() === 'true';
 
@@ -43,11 +44,21 @@ const compressImage = async (buffer) => {
 
 const uploadToAppwrite = async ({ buffer, fileName }) => {
   const storage = getAppwriteStorage();
-  const file = await storage.createFile(
-    process.env.APPWRITE_BUCKET_ID,
-    ID.unique(),
-    InputFile.fromBuffer(buffer, fileName)
-  );
+
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'votechain-upload-'));
+  const tempFilePath = path.join(tempDir, `${Date.now()}-${fileName}`);
+  await fs.promises.writeFile(tempFilePath, buffer);
+
+  let file;
+  try {
+    file = await storage.createFile(
+      process.env.APPWRITE_BUCKET_ID,
+      ID.unique(),
+      fs.createReadStream(tempFilePath)
+    );
+  } finally {
+    await fs.promises.rm(tempDir, { recursive: true, force: true });
+  }
 
   const endpoint = process.env.APPWRITE_ENDPOINT.replace(/\/$/, '');
   return `${endpoint}/storage/buckets/${process.env.APPWRITE_BUCKET_ID}/files/${file.$id}/view?project=${process.env.APPWRITE_PROJECT_ID}`;
