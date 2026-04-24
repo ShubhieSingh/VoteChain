@@ -12,6 +12,7 @@ const getProfile = async (req, res) => {
       role: req.user.role,
       walletAddress,
       photoUrl: req.user.photoUrl || '',
+      votedElections: req.user.votedElections || [],
     },
   });
 };
@@ -56,6 +57,7 @@ const updateProfile = async (req, res) => {
         role: req.user.role,
         walletAddress,
         photoUrl: req.user.photoUrl || '',
+        votedElections: req.user.votedElections || [],
       },
     });
   } catch (error) {

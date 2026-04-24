@@ -43,6 +43,7 @@ function CandidatesPage() {
       setError('');
 
       try {
+        await refreshProfile();
         const data = await getCandidatesRequest();
         const now = Date.now();
         const normalized = (data.candidates || []).filter((candidate) => {
@@ -73,6 +74,8 @@ function CandidatesPage() {
     };
 
     loadCandidates();
+    // refreshProfile is memoized in AuthContext, safe to exclude from deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
