@@ -20,6 +20,18 @@ const updateProfile = async (req, res) => {
   try {
     const { name } = req.body;
 
+    console.log('[UserProfile] update request received', {
+      hasName: Boolean(name && name.trim()),
+      hasFile: Boolean(req.file),
+      fileMeta: req.file
+        ? {
+            originalname: req.file.originalname,
+            mimetype: req.file.mimetype,
+            size: req.file.size,
+          }
+        : null,
+    });
+
     if (name && name.trim()) {
       req.user.name = name.trim();
     }
@@ -29,6 +41,7 @@ const updateProfile = async (req, res) => {
         file: req.file,
         folder: 'users',
       });
+      console.log('[UserProfile] photo upload stored', { stored: Boolean(req.user.photoUrl) });
     }
 
     await req.user.save();
@@ -46,7 +59,11 @@ const updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update profile' });
+    console.error('[UserProfile] update failed', {
+      message: error.message,
+      stack: error.stack,
+    });
+    res.status(500).json({ message: `Failed to update profile: ${error.message}` });
   }
 };
 

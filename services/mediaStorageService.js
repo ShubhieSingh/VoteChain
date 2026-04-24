@@ -3,6 +3,19 @@ const path = require('path');
 const sharp = require('sharp');
 const { Client, Storage, ID } = require('node-appwrite');
 
+let AppwriteInputFile = null;
+try {
+  ({ InputFile: AppwriteInputFile } = require('node-appwrite/dist/inputFile'));
+} catch (error) {
+  try {
+    const appwriteEntryPath = require.resolve('node-appwrite');
+    const appwriteInputFilePath = path.join(path.dirname(appwriteEntryPath), 'inputFile.js');
+    ({ InputFile: AppwriteInputFile } = require(appwriteInputFilePath));
+  } catch (innerError) {
+    console.warn('[MediaStorage] InputFile helper not available via node-appwrite dist path');
+  }
+}
+
 const APPWRITE_ENABLED = String(process.env.APPWRITE_STORAGE_ENABLED || '').toLowerCase() === 'true';
 
 const requiredVarsPresent = () => {
@@ -49,11 +62,17 @@ const uploadToAppwrite = async ({ buffer, fileName }) => {
 
   const storage = getAppwriteStorage();
 
-  if (typeof File !== 'function') {
-    throw new Error('File API is not available in this Node runtime');
+  let appwriteFile;
+  if (AppwriteInputFile && typeof AppwriteInputFile.fromBuffer === 'function') {
+    appwriteFile = AppwriteInputFile.fromBuffer(buffer, fileName);
+    console.log('[MediaStorage] using Appwrite InputFile.fromBuffer');
+  } else if (typeof File === 'function') {
+    appwriteFile = new File([buffer], fileName, { type: 'image/jpeg' });
+    console.log('[MediaStorage] using global File constructor');
+  } else {
+    throw new Error('No compatible file upload constructor found (InputFile/File unavailable)');
   }
 
-  const appwriteFile = new File([buffer], fileName, { type: 'image/jpeg' });
   const file = await storage.createFile(
     process.env.APPWRITE_BUCKET_ID,
     ID.unique(),
