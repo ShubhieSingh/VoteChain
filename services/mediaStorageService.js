@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
-const { Client, Storage, ID } = require('node-appwrite');
+const { Client, Storage, ID, Permission, Role } = require('node-appwrite');
 
 let AppwriteInputFile = null;
 try {
@@ -76,7 +76,8 @@ const uploadToAppwrite = async ({ buffer, fileName }) => {
   const file = await storage.createFile(
     process.env.APPWRITE_BUCKET_ID,
     ID.unique(),
-    appwriteFile
+    appwriteFile,
+    [Permission.read(Role.any())]
   );
 
   console.log('[MediaStorage] uploadToAppwrite success', {
@@ -85,7 +86,10 @@ const uploadToAppwrite = async ({ buffer, fileName }) => {
   });
 
   const endpoint = process.env.APPWRITE_ENDPOINT.replace(/\/$/, '');
-  return `${endpoint}/storage/buckets/${process.env.APPWRITE_BUCKET_ID}/files/${file.$id}/view?project=${process.env.APPWRITE_PROJECT_ID}`;
+  const projectId = encodeURIComponent(process.env.APPWRITE_PROJECT_ID);
+  const bucketId = encodeURIComponent(process.env.APPWRITE_BUCKET_ID);
+  const fileId = encodeURIComponent(file.$id);
+  return `${endpoint}/storage/buckets/${bucketId}/files/${fileId}/view?project=${projectId}`;
 };
 
 const saveToLocalUploads = async ({ buffer, fileName, folder }) => {
