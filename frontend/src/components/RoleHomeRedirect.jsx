@@ -9,10 +9,10 @@ function RoleHomeRedirect() {
   }
 
   if (user?.role === 'admin') {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to="/app/admin" replace />;
   }
 
-  return <Navigate to="/candidates" replace />;
+  return <Navigate to="/app/candidates" replace />;
 }
 
 export default RoleHomeRedirect;

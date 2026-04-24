@@ -15,7 +15,7 @@ function RegisterPage() {
   const [error, setError] = useState('');
 
   if (isAuthenticated) {
-    return <Navigate to="/candidates" replace />;
+    return <Navigate to="/app/candidates" replace />;
   }
 
   const handleChange = (event) => {
@@ -30,7 +30,7 @@ function RegisterPage() {
 
     try {
       await register(form);
-      navigate('/candidates', { replace: true });
+      navigate('/app/candidates', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

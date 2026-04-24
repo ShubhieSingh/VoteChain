@@ -9,7 +9,7 @@ function VoterRoute({ children }) {
   }
 
   if (user?.role === 'admin') {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to="/app/admin" replace />;
   }
 
   return children;

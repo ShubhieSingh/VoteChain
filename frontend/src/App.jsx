@@ -33,7 +33,7 @@ function App() {
       >
         <Route index element={<RoleHomeRedirect />} />
         <Route
-          path="/candidates"
+          path="candidates"
           element={
             <VoterRoute>
               <CandidatesPage />
@@ -41,7 +41,7 @@ function App() {
           }
         />
         <Route
-          path="/profile"
+          path="profile"
           element={
             <VoterRoute>
               <ProfilePage />
@@ -49,7 +49,7 @@ function App() {
           }
         />
         <Route
-          path="/admin"
+          path="admin"
           element={
             <AdminRoute>
               <AdminDashboardPage />
@@ -57,7 +57,7 @@ function App() {
           }
         />
         <Route
-          path="/admin/elections"
+          path="admin/elections"
           element={
             <AdminRoute>
               <AdminElectionsPage />
@@ -65,7 +65,7 @@ function App() {
           }
         />
         <Route
-          path="/admin/candidates"
+          path="admin/candidates"
           element={
             <AdminRoute>
               <AdminCandidatesPage />
@@ -73,7 +73,7 @@ function App() {
           }
         />
         <Route
-          path="/admin/users"
+          path="admin/users"
           element={
             <AdminRoute>
               <AdminUsersPage />
@@ -81,7 +81,7 @@ function App() {
           }
         />
         <Route
-          path="/my-transactions"
+          path="my-transactions"
           element={
             <VoterRoute>
               <VoterTransactionsPage />
@@ -89,7 +89,7 @@ function App() {
           }
         />
         <Route
-          path="/admin/transactions"
+          path="admin/transactions"
           element={
             <AdminRoute>
               <AdminTransactionsPage />

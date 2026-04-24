@@ -6,19 +6,19 @@ function Navbar() {
   const location = useLocation();
 
   const pageTitle =
-    location.pathname === '/admin'
+    location.pathname === '/app/admin'
       ? 'Overview'
-      : location.pathname === '/admin/elections'
+      : location.pathname === '/app/admin/elections'
         ? 'Election Management'
-      : location.pathname === '/admin/candidates'
+      : location.pathname === '/app/admin/candidates'
         ? 'Candidate Management'
-        : location.pathname === '/admin/users'
+      : location.pathname === '/app/admin/users'
           ? 'User Management'
-          : location.pathname === '/admin/transactions'
+      : location.pathname === '/app/admin/transactions'
             ? 'Transaction Lookup'
-      : location.pathname === '/my-transactions'
+      : location.pathname === '/app/my-transactions'
         ? 'My Transactions'
-      : location.pathname === '/profile'
+      : location.pathname === '/app/profile'
         ? 'Profile'
         : 'Cast Vote';
 
@@ -38,7 +38,7 @@ function Navbar() {
   return (
     <header className="main-nav dashboard-topbar">
       <div className="topbar-left">
-        <Link to="/candidates" className="brand-link">
+        <Link to="/app/candidates" className="brand-link">
           VoteChain
         </Link>
         <div className="topbar-meta">

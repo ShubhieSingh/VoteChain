@@ -9,7 +9,7 @@ function AdminRoute({ children }) {
   }
 
   if (user?.role !== 'admin') {
-    return <Navigate to="/candidates" replace />;
+    return <Navigate to="/app/candidates" replace />;
   }
 
   return children;

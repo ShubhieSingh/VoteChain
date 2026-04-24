@@ -12,10 +12,10 @@ function LoginPage() {
   const [error, setError] = useState('');
 
   if (isAuthenticated) {
-    return <Navigate to="/candidates" replace />;
+    return <Navigate to="/app/candidates" replace />;
   }
 
-  const from = location.state?.from?.pathname || '/candidates';
+  const from = location.state?.from?.pathname || '/app/candidates';
 
   const handleChange = (event) => {
     const { name, value } = event.target;

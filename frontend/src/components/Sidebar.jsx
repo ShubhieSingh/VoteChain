@@ -15,31 +15,31 @@ function Sidebar() {
       <nav className="sidebar-nav">
         {user?.role === 'admin' ? (
           <>
-            <NavLink to="/admin" className="sidebar-link" end>
+            <NavLink to="/app/admin" className="sidebar-link" end>
               Overview
             </NavLink>
-            <NavLink to="/admin/elections" className="sidebar-link">
+            <NavLink to="/app/admin/elections" className="sidebar-link">
               Elections
             </NavLink>
-            <NavLink to="/admin/candidates" className="sidebar-link">
+            <NavLink to="/app/admin/candidates" className="sidebar-link">
               Candidate Management
             </NavLink>
-            <NavLink to="/admin/users" className="sidebar-link">
+            <NavLink to="/app/admin/users" className="sidebar-link">
               User Management
             </NavLink>
-            <NavLink to="/admin/transactions" className="sidebar-link">
+            <NavLink to="/app/admin/transactions" className="sidebar-link">
               Transaction Lookup
             </NavLink>
           </>
         ) : (
           <>
-            <NavLink to="/candidates" className="sidebar-link">
+            <NavLink to="/app/candidates" className="sidebar-link">
               Cast Vote
             </NavLink>
-            <NavLink to="/profile" className="sidebar-link">
+            <NavLink to="/app/profile" className="sidebar-link">
               Profile
             </NavLink>
-            <NavLink to="/my-transactions" className="sidebar-link">
+            <NavLink to="/app/my-transactions" className="sidebar-link">
               My Transactions
             </NavLink>
           </>
