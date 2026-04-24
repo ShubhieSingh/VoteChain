@@ -582,12 +582,13 @@ select {
 }
 
 .dashboard-shell {
-  min-height: 100vh;
+  height: 100vh;
   width: 100%;
   margin: 0;
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   gap: 0;
+  overflow: hidden;
 }
 
 .sidebar-shell {
@@ -600,9 +601,7 @@ select {
   justify-content: flex-start;
   align-items: stretch;
   gap: 16px;
-  min-height: 100vh;
-  position: sticky;
-  top: 0;
+  height: 100vh;
 }
 
 .sidebar-brand {
@@ -659,10 +658,13 @@ select {
 
 .content-shell {
   min-width: 0;
+  min-height: 0;
+  height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr;
   gap: 14px;
   padding: 18px 18px 22px;
+  overflow-y: auto;
 }
 
 .main-nav {
@@ -683,6 +685,9 @@ select {
   width: 100%;
   margin: 0;
   padding: 14px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 15;
 }
 
 .topbar-left {
@@ -1145,6 +1150,13 @@ select:focus {
   padding: 7px 12px;
 }
 
+.voted-pill {
+  margin-top: 8px;
+  margin-bottom: 0;
+  border-color: rgba(196, 188, 169, 0.5);
+  color: var(--muted);
+}
+
 .field-error {
   color: var(--danger);
   margin: 0;
@@ -1163,6 +1175,11 @@ select:focus {
   background: linear-gradient(170deg, rgba(31, 42, 35, 0.95), rgba(20, 27, 23, 0.85));
   display: grid;
   gap: 10px;
+}
+
+.candidate-card-locked {
+  opacity: 0.72;
+  filter: grayscale(0.35);
 }
 
 .candidate-media-row {
@@ -1208,6 +1225,11 @@ select:focus {
   border-radius: 14px;
   padding: 14px;
   background: rgba(19, 26, 22, 0.72);
+}
+
+.election-panel-locked {
+  border-color: rgba(196, 188, 169, 0.45);
+  background: rgba(19, 26, 22, 0.58);
 }
 
 .election-panel-head {
@@ -1290,12 +1312,18 @@ select:focus {
 
 @media (max-width: 900px) {
   .dashboard-shell {
+    height: auto;
+    overflow: visible;
     grid-template-columns: 1fr;
   }
 
   .sidebar-shell {
-    position: static;
-    min-height: auto;
+    height: auto;
+  }
+
+  .content-shell {
+    height: auto;
+    overflow: visible;
   }
 
   .admin-head {

@@ -12,6 +12,7 @@ function CandidatesPage() {
   const [voting, setVoting] = useState(false);
   const [txHash, setTxHash] = useState('');
   const [txStatus, setTxStatus] = useState('');
+  const [localLockedElectionIds, setLocalLockedElectionIds] = useState([]);
 
   const resolveImage = (assetUrl) => {
     if (!assetUrl) {
@@ -29,6 +30,10 @@ function CandidatesPage() {
   const votedElectionIds = useMemo(() => {
     return new Set((user?.votedElections || []).map((id) => String(id)));
   }, [user?.votedElections]);
+
+  const lockedElectionIds = useMemo(() => {
+    return new Set([...votedElectionIds, ...localLockedElectionIds]);
+  }, [votedElectionIds, localLockedElectionIds]);
 
   const showPendingState = Boolean(txHash && txStatus === 'pending');
 
@@ -96,12 +101,23 @@ function CandidatesPage() {
     setVoting(true);
     setError('');
 
+    const selectedCandidate = candidates.find((candidate) => candidate.chainCandidateId === candidateId);
+    const selectedElectionId = selectedCandidate?.election?._id ? String(selectedCandidate.election._id) : '';
+
     try {
       const data = await castVoteRequest(candidateId);
       setTxHash(data.txHash);
       setTxStatus('pending');
+
+      if (selectedElectionId) {
+        setLocalLockedElectionIds((prev) => (prev.includes(selectedElectionId) ? prev : [...prev, selectedElectionId]));
+      }
+
       await refreshProfile();
     } catch (err) {
+      if (selectedElectionId && /already voted/i.test(err.message || '')) {
+        setLocalLockedElectionIds((prev) => (prev.includes(selectedElectionId) ? prev : [...prev, selectedElectionId]));
+      }
       setError(err.message);
     } finally {
       setVoting(false);
@@ -160,10 +176,16 @@ function CandidatesPage() {
       ) : (
         <div className="election-stack">
           {groupedElections.map(({ election, candidates: electionCandidates }) => (
-            <section key={election._id} className="election-panel">
+            <section
+              key={election._id}
+              className={`election-panel ${lockedElectionIds.has(String(election._id)) ? 'election-panel-locked' : ''}`}
+            >
               <div className="election-panel-head">
                 <h2>{election.title}</h2>
                 <p className="muted-copy">{election.description || 'No description provided'}</p>
+                {lockedElectionIds.has(String(election._id)) ? (
+                  <p className="status-pill voted-pill">Voted in this election</p>
+                ) : null}
               </div>
 
               <div className="candidate-grid">
@@ -172,8 +194,9 @@ function CandidatesPage() {
                     key={candidate._id}
                     candidate={candidate}
                     onVote={handleVote}
-                    voteDisabled={voting || votedElectionIds.has(String(candidate.election?._id))}
+                    voteDisabled={voting || lockedElectionIds.has(String(candidate.election?._id))}
                     voting={voting}
+                    electionLocked={lockedElectionIds.has(String(candidate.election?._id))}
                     resolveImage={resolveImage}
                   />
                 ))}

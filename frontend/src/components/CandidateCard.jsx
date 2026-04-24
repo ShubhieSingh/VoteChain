@@ -1,6 +1,6 @@
-function CandidateCard({ candidate, onVote, voteDisabled, voting, resolveImage }) {
+function CandidateCard({ candidate, onVote, voteDisabled, voting, electionLocked, resolveImage }) {
   return (
-    <article className="candidate-card">
+    <article className={`candidate-card ${electionLocked ? 'candidate-card-locked' : ''}`}>
       <p className="candidate-id">Candidate #{candidate.chainCandidateId}</p>
       <div className="candidate-media-row">
         {candidate.photoUrl ? <img className="candidate-photo" src={resolveImage(candidate.photoUrl)} alt={candidate.name} /> : null}
@@ -17,7 +17,7 @@ function CandidateCard({ candidate, onVote, voteDisabled, voting, resolveImage }
         onClick={() => onVote(candidate.chainCandidateId)}
         disabled={voteDisabled || voting || !candidate.isActive}
       >
-        {voting ? 'Submitting Vote...' : 'Vote'}
+        {electionLocked ? 'Voted' : voting ? 'Submitting Vote...' : 'Vote'}
       </button>
     </article>
   );
